@@ -3,6 +3,7 @@ import fileinput
 from collections import Counter
 from functools import cmp_to_key 
 from dataclasses import dataclass
+from itertools import combinations
 
 FIVE_OF_A_KIND=7
 FOUR_OF_A_KIND=6
@@ -51,10 +52,14 @@ def generate_permutations(s, wildcard='J', replacements='23456789AQKT'):
             new_s = s[:wildcard_index] + char + s[wildcard_index + 1:]
             permutations.extend(generate_permutations(new_s, wildcard, replacements))
         return permutations
-
+        
 def get_type_joker(hand: Hand):
     if 'J' in hand.cards:
-        permutations = generate_permutations(hand.cards)
+        replacements="".join(set(hand.cards.replace('J','')))
+        if len(replacements)==0:
+            print(hand.cards)
+            replacements='23456789AQKT'
+        permutations = generate_permutations(hand.cards, replacements=replacements)
         highest_type = 0
         for permutation in permutations:
             type = get_type(Hand(permutation,hand.bid))
@@ -83,7 +88,6 @@ def compareHands(hand1: Hand, hand2: Hand):
                 card2 = substitution[card2]
             else:
                 card2 = int(card2)
-            print(hand1.cards, card1, hand2.cards, card2)
             if card1!=card2:
                 if card1<card2:
                     return -1
