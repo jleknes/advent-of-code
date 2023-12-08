@@ -1,4 +1,4 @@
-import math, functools
+import math, functools, time
 
 LEFT = 0
 RIGHT = 1
@@ -8,9 +8,8 @@ def read_input():
     instructions = lines[0].strip()
     paths = {}
     for line in lines[2:]:
-        current_node = line.split("=")[0].strip()
-        left, right = line.split("=")[1].strip().replace("(","").replace(")","").split(",")
-        paths[current_node]=[left.strip(), right.strip()]
+        line = ''.join(char for char in line if char not in "=,()")
+        paths[line.split()[0].strip()] = line.split()[1:]
     return instructions, paths
 
 def steps(instructions, paths, start, end_function):
@@ -39,5 +38,10 @@ def part_two(instructions, paths):
     print ("part one: ", functools.reduce(math.lcm, steps_for_pos))
 
 instructions, paths = read_input()
+
+start_time = time.time()
 part_one(instructions, paths)
+print("--- %s seconds ---" % (time.time() - start_time))
+start_time = time.time()
 part_two(instructions, paths)
+print("--- %s seconds ---" % (time.time() - start_time))
