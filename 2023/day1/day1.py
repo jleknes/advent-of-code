@@ -1,4 +1,4 @@
-import fileinput,re
+import fileinput, re
 
 substitions = {
     "1": "1",
@@ -34,12 +34,12 @@ substitions2 = {
 }
 
 
-
 def find_first(line, include_words):
     dict = substitions2 if include_words else substitions
     indexes = [line.find(word) for word in dict.keys()]
     to_substitute = list(dict)[indexes.index(min([i for i in indexes if i > -1]))]
     return dict[to_substitute]
+
 
 def find_last(line, include_words):
     dict = substitions2 if include_words else substitions
@@ -49,22 +49,22 @@ def find_last(line, include_words):
 
 
 def part_two():
-    sum = 0 
+    sum = 0
     for line in fileinput.input():
-        number = int(find_first(line, True)+find_last(line, True))
-        sum+=number
+        number = int(find_first(line, True) + find_last(line, True))
+        sum += number
         print(number)
     print(sum)
-
 
 
 def part_one():
-    sum = 0 
+    sum = 0
     for line in fileinput.input():
-        number = int(find_first(line, False)+find_last(line, False))
-        sum+=number
+        number = int(find_first(line, False) + find_last(line, False))
+        sum += number
         print(number)
     print(sum)
 
-#part_one()
+
+# part_one()
 part_two()

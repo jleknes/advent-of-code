@@ -27,8 +27,8 @@ def part_one(times, distances):
 def part_two(times, distances):
     time = int(''.join(str(e) for e in times))
     distance = int(''.join(str(e) for e in distances))
-    print(ways_to_win(time,distance))
+    print(ways_to_win(time, distance))
 
 times, distances = read_input()
-part_one(times,distances)
-part_two(times,distances)
+part_one(times, distances)
+part_two(times, distances)
