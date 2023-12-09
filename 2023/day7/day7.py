@@ -3,7 +3,6 @@ import fileinput
 from collections import Counter
 from functools import cmp_to_key 
 from dataclasses import dataclass
-from itertools import combinations
 
 FIVE_OF_A_KIND=7
 FOUR_OF_A_KIND=6
@@ -68,31 +67,15 @@ def get_type_joker(hand: Hand):
         return highest_type
     else: return get_type(hand)
 
-def read_input():
-    hands = []
-    for line in fileinput.input():
-        hands.append(Hand(line.split()[0], int(line.split()[1])))
-    return hands
 
 def compareHands(hand1: Hand, hand2: Hand):
-    substitution = {'A':14, 'K':13, 'Q':12, 'J':11, 'T':10}
+    cards = '23456789TJQKA'
     if get_type(hand1)==get_type(hand2):        
         for i in range(len(hand1.cards)):
-            card1 = hand1.cards[i]
-            card2 = hand2.cards[i]            
-            if card1 in substitution:
-                card1 = substitution[card1]
-            else:
-                card1 = int(card1)
-            if card2 in substitution:
-                card2 = substitution[card2]
-            else:
-                card2 = int(card2)
-            if card1!=card2:
-                if card1<card2:
-                    return -1
-                else:
-                    return 1
+            if cards.index(hand1.cards[i])<cards.index(hand2.cards[i]):
+                return -1
+            elif cards.index(hand1.cards[i])>cards.index(hand2.cards[i]):
+                return 1
     else:
         if get_type(hand1)<get_type(hand2):
             return -1
@@ -100,31 +83,24 @@ def compareHands(hand1: Hand, hand2: Hand):
             return 1
 
 def compareHands_2(hand1: Hand, hand2: Hand):
-    substitution = {'A':14, 'K':13, 'Q':12, 'J':1, 'T':10}
-    if get_type_joker(hand1)==get_type_joker(hand2):        
-        for i in range(len(hand1.cards)):
-            card1 = hand1.cards[i]
-            card2 = hand2.cards[i]            
-            if card1 in substitution:
-                card1 = substitution[card1]
-            else:
-                card1 = int(card1)
-            if card2 in substitution:
-                card2 = substitution[card2]
-            else:
-                card2 = int(card2)
-            print(hand1.cards, card1, hand2.cards, card2)
-            if card1!=card2:
-                if card1<card2:
-                    return -1
-                else:
-                    return 1
+    cards = 'J23456789TQKA'    
+    if get_type_joker(hand1)==get_type_joker(hand2):
+        for i in range(len(hand1.cards)):            
+            if cards.index(hand1.cards[i])<cards.index(hand2.cards[i]):
+                return -1
+            elif cards.index(hand1.cards[i])>cards.index(hand2.cards[i]):
+                return 1
     else:
         if get_type_joker(hand1)<get_type_joker(hand2):
             return -1
         else:
             return 1
-
+        
+def read_input():
+    hands = []
+    for line in fileinput.input():
+        hands.append(Hand(line.split()[0], int(line.split()[1])))
+    return hands
 
 def part_one(hands):    
     sorted_hands = sorted(hands, key=cmp_to_key(compareHands))
