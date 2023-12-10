@@ -24,7 +24,7 @@ def read_input():
     return [line.strip() for line in fileinput.input()]
 
 
-def get_next_direction(pipe_type, direction):
+def get_next_direction(pipe_type: chr, direction: tuple):
     directions = {
         ("L", WEST): NORTH,
         ("L", SOUTH): EAST,
@@ -41,7 +41,7 @@ def get_next_direction(pipe_type, direction):
         return direction
 
 
-def navigate_pipes(grid, start_position):
+def navigate_pipes(grid, start_position: tuple):
     # find first step
     if grid[start_position[0] + EAST[0]][start_position[1] + EAST[1]] in "-J7":
         direction = EAST
