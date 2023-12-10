@@ -1,5 +1,4 @@
 import fileinput, math
-import matplotlib.pyplot as plt
 
 
 class bcolors:
@@ -14,71 +13,57 @@ class bcolors:
     UNDERLINE = "\033[4m"
 
 
+# directions as tuples of (dy, dx)
+NORTH = (-1, 0)
+EAST = (0, 1)
+SOUTH = (1, 0)
+WEST = (0, -1)
+
+
 def read_input():
-    grid = []
-    for line in fileinput.input():
-        grid.append("." + line.strip() + ".")
-    empty_line = "." * len(grid[0])
-    grid.insert(0, empty_line)
-    grid.append(empty_line)
-    return grid
+    return [line.strip() for line in fileinput.input()]
 
 
-def bfs(grid, start_position):
-    # directions as tuples of (dy, dx)
-    NORTH = (-1, 0)
-    EAST = (0, 1)
-    SOUTH = (1, 0)
-    WEST = (0, -1)
-    position = start_position
-    steps = 0
+def get_next_direction(pipe_type, direction):
+    directions = {
+        ("L", WEST): NORTH,
+        ("L", SOUTH): EAST,
+        ("J", EAST): NORTH,
+        ("J", SOUTH): WEST,
+        ("F", WEST): SOUTH,
+        ("F", NORTH): EAST,
+        ("7", EAST): SOUTH,
+        ("7", NORTH): WEST,
+    }
+    if (pipe_type, direction) in directions:
+        return directions[(pipe_type, direction)]
+    else:
+        return direction
 
-    # hard coded...
-    # test
-    position = (108, 112)
-    direction = EAST
-    dx, dy = (1, 0)
-    # example 2
-    # position = (5, 14)
-    # dx, dy = (1, 0)
-    # example 3
-    # position = (1, 5)
-    # dx, dy = (-1, 0)
-    # example 4
-    # position = (2, 3)
-    # dx, dy = (1, 0)
+
+def navigate_pipes(grid, start_position):
+    # find first step
+    if grid[start_position[0] + EAST[0]][start_position[1] + EAST[1]] in "-J7":
+        direction = EAST
+    elif grid[start_position[0] + WEST[0]][start_position[1] + WEST[1]] in "-FL":
+        direction = WEST
+    elif grid[start_position[0] + NORTH[0]][start_position[1] + NORTH[1]] in "|F7":
+        direction = NORTH
+    elif grid[start_position[0] + SOUTH[0]][start_position[1] + SOUTH[1]] in "|JL":
+        direction = SOUTH
+    position = (start_position[0] + direction[0], start_position[1] + direction[1])
 
     polygon = []
     main_loop = set()
     main_loop.add(start_position)
     polygon.append(start_position)
-    # main_loop.add(start_position)
-    while position != start_position or steps == 0:
+    steps = 0
+    while position != start_position:
         main_loop.add(position)
         if grid[position[0]][position[1]] not in "|-":
             polygon.append(position)
-        if grid[position[0]][position[1]] == "L":
-            if dy == 0:
-                dy, dx = (-1, 0)
-            else:
-                dy, dx = (0, 1)
-        elif grid[position[0]][position[1]] == "J":
-            if dy == 0:
-                dy, dx = (-1, 0)
-            else:
-                dy, dx = (0, -1)
-        elif grid[position[0]][position[1]] == "F":
-            if dy == 0:
-                dy, dx = (1, 0)
-            else:
-                dy, dx = (0, 1)
-        elif grid[position[0]][position[1]] == "7":
-            if dy == 0:
-                dy, dx = (1, 0)
-            else:
-                dy, dx = (0, -1)
-        position = (position[0] + dy, position[1] + dx)
-
+        direction = get_next_direction(grid[position[0]][position[1]], direction)
+        position = (position[0] + direction[0], position[1] + direction[1])
         steps += 1
     polygon.append(start_position)
 
@@ -104,17 +89,16 @@ def is_point_inside_polygon(point, polygon):
 
 def part_two(grid, polygon, main_loop: set):
     dots = {}
-    print("polygon:", polygon)
     sum = 0
-    for y in range(1, len(grid) - 2):
-        for x in range(1, len(grid[y]) - 1):
+    for y in range(0, len(grid)):
+        for x in range(0, len(grid[y])):
             if (y, x) not in main_loop and is_point_inside_polygon((y, x), polygon):
                 sum += 1
                 dots[(y, x)] = "I"
             else:
                 dots[(y, x)] = "O"
-    for y in range(1, len(grid) - 2):
-        for x in range(1, len(grid[y]) - 1):
+    for y in range(0, len(grid)):
+        for x in range(0, len(grid[y])):
             if grid[y][x] == ".":
                 print(f"{bcolors.WARNING}{dots[(y, x)]}{bcolors.ENDC}", end="")
             elif (y, x) in main_loop:
@@ -123,32 +107,23 @@ def part_two(grid, polygon, main_loop: set):
                 print(f"{grid[y][x]}", end="")
         print()
 
-    print(sum)
+    print("part two:", sum)
 
 
 def part_one(grid):
-    print(grid)
     start_position = next(
-        (x, y)
-        for x, row in enumerate(grid)
-        for y, char in enumerate(row)
+        (y, x)
+        for y, row in enumerate(grid)
+        for x, char in enumerate(row)
         if char == "S"
     )
-    print("start_position", start_position)
 
-    steps, polygon, main_loop = bfs(grid, start_position)
+    steps, polygon, main_loop = navigate_pipes(grid, start_position)
     print("part one:", math.ceil(steps / 2))
     return polygon, main_loop
 
 
 grid = read_input()
-for line in grid:
-    print(line)
 polygon, main_loop = part_one(grid)
 
-ys, xs = zip(*polygon)  # create lists of x and y values
-
-plt.figure()
-plt.plot(xs, ys)
-plt.show()  # if you need...
 part_two(grid, polygon, main_loop)
