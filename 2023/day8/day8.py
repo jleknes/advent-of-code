@@ -1,4 +1,4 @@
-import math, functools, time
+import math, time
 
 LEFT = 0
 RIGHT = 1
@@ -26,7 +26,7 @@ def steps(instructions, paths, start, end_function):
     return steps
 
 
-def end_part_one(position):
+def end_part_one(position: str):
     return position == "ZZZ"
 
 
@@ -34,7 +34,7 @@ def part_one(instructions, paths):
     print("part one: ", steps(instructions, paths, "AAA", end_part_one))
 
 
-def end_part_two(position):
+def end_part_two(position: str):
     return position[2] == "Z"
 
 
@@ -43,7 +43,7 @@ def part_two(instructions, paths):
     steps_for_pos = [
         (steps(instructions, paths, position, end_part_two)) for position in positions
     ]
-    print("part one: ", functools.reduce(math.lcm, steps_for_pos))
+    print("part one: ", math.lcm(*steps_for_pos))
 
 
 instructions, paths = read_input()
