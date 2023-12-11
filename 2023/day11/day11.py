@@ -17,17 +17,12 @@ def read_input():
     ]
 
 
-def find_empty_rows_and_cols(galaxies: [Galaxy]):
-    rows_with_galaxies = set()
-    cols_with_galaxies = set()
-    for galaxy in galaxies:
-        rows_with_galaxies.add(galaxy.y)
-        cols_with_galaxies.add(galaxy.x)
-    return rows_with_galaxies, cols_with_galaxies
+def find_rows_and_cols_with_galaxies(galaxies: [Galaxy]) -> (set, set):
+    return {galaxy.y for galaxy in galaxies}, {galaxy.x for galaxy in galaxies}
 
 
-def calculate_distances(galaxies, empty_size):
-    rows_with_galaxies, cols_with_galaxies = find_empty_rows_and_cols(galaxies)
+def calculate_distances(galaxies: [Galaxy], empty_size: int) -> int:
+    rows_with_galaxies, cols_with_galaxies = find_rows_and_cols_with_galaxies(galaxies)
     sum = 0
     for galaxy1, galaxy2 in itertools.combinations(galaxies, 2):
         distance = abs(galaxy1.y - galaxy2.y) + abs(galaxy1.x - galaxy2.x)
