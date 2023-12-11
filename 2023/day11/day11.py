@@ -1,5 +1,4 @@
-import fileinput, itertools
-
+import itertools
 from dataclasses import dataclass
 
 
