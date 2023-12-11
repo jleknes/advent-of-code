@@ -10,14 +10,12 @@ class Galaxy:
 
 
 def read_input():
-    grid = [line.strip() for line in fileinput.input()]
-    galaxies = []
-    for i in range(len(grid)):
-        positions = [j for j in range(len(grid[i])) if grid[i].startswith("#", j)]
-        for position in positions:
-            galaxies.append(Galaxy(i, position))
-
-    return galaxies
+    return [
+        Galaxy(x, y)
+        for y, row in enumerate(open(0))
+        for x, c in enumerate(row)
+        if c == "#"
+    ]
 
 
 def find_empty_rows_and_cols(galaxies: [Galaxy]):
