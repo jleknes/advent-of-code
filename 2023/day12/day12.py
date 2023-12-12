@@ -9,6 +9,13 @@ def read_input():
         groups.append([int(group) for group in line.split()[1].split(",")])
     return records, groups
 
+def part_one(records, groups):
+    #pseudo code
+    #for hver record: tell antall # og ?
+    #ta så (summen av gruppene) - (summen av #)
+    # dette er antallet # som skal utplasseres.
+    # arrangere disse i mulige konfigurasjoner og sjekk om 
+    # konfigurasjonen er gyldig
 
 records, groups = read_input()
 print(records)
