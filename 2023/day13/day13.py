@@ -58,8 +58,8 @@ def part_two(grids):
     for grid in grids:
         ignore_index, ignore_direction = find_mirror(grid)
         found = False
-        for i, row in enumerate(grid):
-            for j, value in enumerate(row):
+        for i in range(len(grid)):
+            for j in range(len(grid[0])):
                 new_grid = flip_element(grid, i, j)
                 mirror_value, direction = find_mirror(
                     new_grid, ignore_index, ignore_direction
@@ -76,7 +76,7 @@ def part_two(grids):
     print(sum)
 
 
-def score(grids):
+def part_one(grids):
     sum = 0
     for grid in grids:
         mirror_value, direction = find_mirror(grid)
@@ -84,11 +84,7 @@ def score(grids):
             sum += (mirror_value) * 100
         else:
             sum += mirror_value
-    return sum
-
-
-def part_one(grids):
-    print(score(grids))
+    print(sum)
 
 
 grids = read_input()
