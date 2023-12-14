@@ -8,7 +8,7 @@ def read_input():
 
 
 def part_one(grid):
-    print(score(spin(grid, NORTH)))
+    print(score(tilt(grid, NORTH)))
 
 
 def score(grid):
@@ -17,69 +17,38 @@ def score(grid):
     )
 
 
-def spin(grid, direction):
+def tilt_north(grid):
     new_grid = [["" for _ in range(len(grid[0]))] for _ in range(len(grid))]
-    if direction == NORTH:
-        for col in range(len(grid[0])):
-            stone_pos = -1
-            for row in range(len(grid)):
-                if grid[row][col] == "O":
-                    stone_pos += 1
-                    new_grid[stone_pos][col] = "O"
-                    if stone_pos != row:
-                        new_grid[row][col] = "."
-                    # print(col, row, stone_pos)
-                elif grid[row][col] == "#":
-                    stone_pos = row
-                    new_grid[row][col] = "#"
-                else:
-                    new_grid[row][col] = "."
-    if direction == SOUTH:
-        for col in range(len(grid[0])):
-            stone_pos = len(grid[0])
-            for row in range(len(grid) - 1, -1, -1):
-                if grid[row][col] == "O":
-                    stone_pos -= 1
-                    new_grid[stone_pos][col] = "O"
-                    if stone_pos != row:
-                        new_grid[row][col] = "."
-                    # print(col, row, stone_pos)
-                elif grid[row][col] == "#":
-                    stone_pos = row
-                    new_grid[row][col] = "#"
-                else:
-                    new_grid[row][col] = "."
-    if direction == EAST:
+    for col in range(len(grid[0])):
+        stone_pos = -1
         for row in range(len(grid)):
-            stone_pos = len(grid[0])
-            for col in range(len(grid[0]) - 1, -1, -1):
-                if grid[row][col] == "O":
-                    stone_pos -= 1
-                    new_grid[row][stone_pos] = "O"
-                    if stone_pos != col:
-                        new_grid[row][col] = "."
-                    # print(row, col, stone_pos)
-                elif grid[row][col] == "#":
-                    stone_pos = col
-                    new_grid[row][col] = "#"
-                else:
+            if grid[row][col] == "O":
+                stone_pos += 1
+                new_grid[stone_pos][col] = "O"
+                if stone_pos != row:
                     new_grid[row][col] = "."
-    if direction == WEST:
-        for row in range(len(grid)):
-            stone_pos = -1
-            for col in range(len(grid[0])):
-                if grid[row][col] == "O":
-                    stone_pos += 1
-                    new_grid[row][stone_pos] = "O"
-                    if stone_pos != col:
-                        new_grid[row][col] = "."
-                    # print(row, col, stone_pos)
-                elif grid[row][col] == "#":
-                    stone_pos = col
-                    new_grid[row][col] = "#"
-                else:
-                    new_grid[row][col] = "."
+            elif grid[row][col] == "#":
+                stone_pos = row
+                new_grid[row][col] = "#"
+            else:
+                new_grid[row][col] = "."
     return new_grid
+
+
+def rotate_grid(grid):
+    # Rotate grid 90 degrees clockwise
+    return [list(row)[::-1] for row in zip(*grid)]
+
+
+def tilt(grid, direction):
+    if direction == NORTH:
+        return tilt_north(grid)
+    if direction == SOUTH:
+        return rotate_grid(rotate_grid(tilt_north(rotate_grid(rotate_grid(grid)))))
+    if direction == EAST:
+        return rotate_grid(tilt_north(rotate_grid(rotate_grid(rotate_grid(grid)))))
+    if direction == WEST:
+        return rotate_grid(rotate_grid(rotate_grid(tilt_north(rotate_grid(grid)))))
 
 
 def part_two(grid):
@@ -90,7 +59,7 @@ def part_two(grid):
 
     for i in range(1, cycles):
         for j in range(4):
-            new_grid = spin(new_grid, j)
+            new_grid = tilt(new_grid, j)
         if new_grid in grids:
             cycle_start = grids.index(new_grid)
             cycle_length = i - cycle_start
