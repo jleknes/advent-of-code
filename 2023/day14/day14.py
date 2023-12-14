@@ -1,4 +1,4 @@
-import fileinput, time
+import fileinput
 
 NORTH, WEST, SOUTH, EAST = 0, 1, 2, 3
 
@@ -82,44 +82,26 @@ def spin(grid, direction):
     return new_grid
 
 
-def print_grid(grid):
-    for row in grid:
-        print("".join(row))
-    print()
-
-
 def part_two(grid):
     cycles = 200
     new_grid = grid
-    start_time = time.time()
     grids = []
     grids.append(grid)
 
     for i in range(1, cycles):
-        new_grid = spin(new_grid, NORTH)
-        new_grid = spin(new_grid, WEST)
-        new_grid = spin(new_grid, SOUTH)
-        new_grid = spin(new_grid, EAST)
-        if i % 1000 == 0:
-            print(i)
-            print(f"--- {(time.time() - start_time)} seconds ---")
-            start_time = time.time()
-
+        for j in range(4):
+            new_grid = spin(new_grid, j)
         if new_grid in grids:
             cycle_start = grids.index(new_grid)
             cycle_length = i - cycle_start
             break
         grids.append(new_grid)
-    print("cycle_start, cycle_length", cycle_start, cycle_length)
-    print(1000000000 % cycle_length)
     end_grid_index = 1000000000 % cycle_length
     while end_grid_index < cycle_start:
         end_grid_index += cycle_length
-    print("end_grid_index", end_grid_index)
     print(score(grids[end_grid_index]))
 
 
 grid = read_input()
-print(grid)
 part_one(grid)
 part_two(grid)
