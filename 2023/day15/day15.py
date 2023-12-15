@@ -1,4 +1,5 @@
 import re
+from functools import reduce
 
 
 def read_input():
@@ -6,12 +7,7 @@ def read_input():
 
 
 def hash(sentence: str) -> int:
-    current_value = 0
-    for element in sentence:
-        current_value += ord(element)
-        current_value *= 17
-        current_value %= 256
-    return current_value
+    return reduce(lambda x, y: (x + y) * 17 % 256, map(ord, sentence), 0)
 
 
 def part_one(init_sequence):
@@ -31,10 +27,7 @@ def part_two(init_sequence):
         box_number = hash(label)
 
         if operation == "=":
-            if label in boxes[box_number]:
-                boxes[box_number][label] = focal_length
-            else:
-                boxes[box_number][label] = focal_length
+            boxes[box_number][label] = focal_length
 
         if operation == "-":
             if label in boxes[box_number]:
