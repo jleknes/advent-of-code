@@ -5,7 +5,12 @@ def read_input():
     return [list(line.strip()) for line in fileinput.input()]
 
 
+# (dx, dy)
 NORTH, WEST, SOUTH, EAST = (0, -1), (-1, 0), (0, 1), (1, 0)
+
+
+def move(x, y, direction):
+    return (x + direction[0], y + direction[1], direction)
 
 
 def energize(grid, x, y, direction):
@@ -19,35 +24,34 @@ def energize(grid, x, y, direction):
         if (x, y, direction) in visited:
             continue
         visited.add((x, y, direction))
-        if grid[y][x] == "-" and (direction == NORTH or direction == SOUTH):
-            queue.append((x - 1, y, WEST))
-            queue.append((x + 1, y, EAST))
 
+        if grid[y][x] == "-" and (direction == NORTH or direction == SOUTH):
+            queue.append(move(x, y, WEST))
+            queue.append(move(x, y, EAST))
         elif grid[y][x] == "|" and (direction == EAST or direction == WEST):
-            queue.append((x, y - 1, NORTH))
-            queue.append((x, y + 1, SOUTH))
+            queue.append(move(x, y, NORTH))
+            queue.append(move(x, y, SOUTH))
         elif grid[y][x] == "/":
             if direction == SOUTH:
-                queue.append((x - 1, y, WEST))
+                queue.append(move(x, y, WEST))
             elif direction == NORTH:
-                queue.append((x + 1, y, EAST))
+                queue.append(move(x, y, EAST))
             elif direction == EAST:
-                queue.append((x, y - 1, NORTH))
+                queue.append(move(x, y, NORTH))
             elif direction == WEST:
-                queue.append((x, y + 1, SOUTH))
+                queue.append(move(x, y, SOUTH))
         elif grid[y][x] == "\\":
             if direction == SOUTH:
-                queue.append((x + 1, y, EAST))
+                queue.append(move(x, y, EAST))
             elif direction == NORTH:
-                queue.append((x - 1, y, WEST))
+                queue.append(move(x, y, WEST))
             elif direction == EAST:
-                queue.append((x, y + 1, SOUTH))
+                queue.append(move(x, y, SOUTH))
             elif direction == WEST:
-                queue.append((x, y - 1, NORTH))
-
+                queue.append(move(x, y, NORTH))
         else:
-            queue.append((x + direction[0], y + direction[1], direction))
-    return count_visited(grid, visited)
+            queue.append(move(x, y, direction))
+    return len({(x, y) for x, y, _ in visited})
 
 
 def part_one(grid):
@@ -63,21 +67,6 @@ def part_two(grid):
         max_energy = max(max_energy, energize(grid, x, 0, SOUTH))
         max_energy = max(max_energy, energize(grid, x, len(grid) - 1, NORTH))
     print(max_energy)
-
-
-def count_visited(grid, visited):
-    sum = 0
-    for y in range(len(grid)):
-        for x in range(len(grid[0])):
-            if (x, y, EAST) in visited:
-                sum += 1
-            elif (x, y, WEST) in visited:
-                sum += 1
-            elif (x, y, NORTH) in visited:
-                sum += 1
-            elif (x, y, SOUTH) in visited:
-                sum += 1
-    return sum
 
 
 grid = read_input()
