@@ -39,11 +39,9 @@ def energize(grid, x, y, direction):
         visited.add((x, y, direction))
 
         if element == "-" and (direction == NORTH or direction == SOUTH):
-            queue.append(move(x, y, WEST))
-            queue.append(move(x, y, EAST))
+            queue.extend([move(x, y, WEST), move(x, y, EAST)])
         elif element == "|" and (direction == EAST or direction == WEST):
-            queue.append(move(x, y, NORTH))
-            queue.append(move(x, y, SOUTH))
+            queue.extend([move(x, y, NORTH), move(x, y, SOUTH)])
         elif (element, direction) in mirrors:
             queue.append(move(x, y, mirrors[(element, direction)]))
         else:
