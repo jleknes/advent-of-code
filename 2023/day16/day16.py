@@ -55,24 +55,14 @@ def part_one(grid):
 
 
 def part_two(grid):
-    max = 0
+    max_energy = 0
     for y in range(len(grid)):
-        energy = energize(grid, 0, y, EAST)
-        if energy > max:
-            max = energy
-        energy = energize(grid, len(grid[0]) - 1, y, WEST)
-        if energy > max:
-            max = energy
-
+        max_energy = max(max_energy, energize(grid, 0, y, EAST))
+        max_energy = max(max_energy, energize(grid, len(grid[0]) - 1, y, WEST))
     for x in range(len(grid[0])):
-        energy = energize(grid, x, 0, SOUTH)
-        if energy > max:
-            max = energy
-
-        energy = energize(grid, x, len(grid) - 1, NORTH)
-        if energy > max:
-            max = energy
-    print(max)
+        max_energy = max(max_energy, energize(grid, x, 0, SOUTH))
+        max_energy = max(max_energy, energize(grid, x, len(grid) - 1, NORTH))
+    print(max_energy)
 
 
 def count_visited(grid, visited):
