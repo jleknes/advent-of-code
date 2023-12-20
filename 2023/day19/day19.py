@@ -87,10 +87,10 @@ def part_two(workflows):
     # Altså, hvis vi har 100<x<250, 50<m<100, 50<s<100, 50<a<100, så blir det 150*50*50*50 = 18750000
     num_rules = 0
     segments = {
-        "x": [0, 4000, 4001],
-        "m": [0, 4000, 4001],
-        "s": [0, 4000, 4001],
-        "a": [0, 4000, 4001],
+        "x": [1, 4000],
+        "m": [1, 4000],
+        "s": [1, 4000],
+        "a": [1, 4000],
     }
     for workflow in workflows.values():
         for rule in workflow.split(","):
@@ -117,20 +117,21 @@ def part_two(workflows):
     operations = 0
     start_time = time.time()
     for x in range(len(segments["x"]) - 1):
-        for m in range(len(segments["x"]) - 1):
-            # print(operations)
-            # print(f"--- {(time.time() - start_time)} seconds ---")
+        x_len = segments["x"][x + 1] - segments["x"][x]
+        for m in range(len(segments["m"]) - 1):
+            print(operations)
+            print(f"--- {(time.time() - start_time)} seconds ---")
             m_len = segments["m"][m + 1] - segments["m"][m]
-            for s in range(len(segments["x"]) - 1):
+            for s in range(len(segments["s"]) - 1):
                 s_len = segments["s"][s + 1] - segments["s"][s]
-                for a in range(len(segments["x"]) - 1):
+                for a in range(len(segments["a"]) - 1):
                     operations += 1
                     a_len = segments["a"][a + 1] - segments["a"][a]
                     part = {
                         "x": round((segments["x"][x + 1] + segments["x"][x]) / 2),
-                        "m": round((segments["m"][x + 1] + segments["m"][x]) / 2),
-                        "s": round((segments["s"][x + 1] + segments["s"][x]) / 2),
-                        "a": round((segments["a"][x + 1] + segments["a"][x]) / 2),
+                        "m": round((segments["m"][m + 1] + segments["m"][m]) / 2),
+                        "s": round((segments["s"][s + 1] + segments["s"][s]) / 2),
+                        "a": round((segments["a"][a + 1] + segments["a"][a]) / 2),
                     }
                     # print(part)
                     current_workflow = "in"
@@ -138,8 +139,9 @@ def part_two(workflows):
                         workflow_definition = workflows[current_workflow]
                         current_workflow = process(workflow_definition, part)
                     if current_workflow == "A":
-                        print(part, x_len, m_len, s_len, a_len)
+                        # print("accepted:", part, x_len, m_len, s_len, a_len)
                         sum += x_len * m_len * s_len * a_len
+                        # print("rejected:", part, x_len, m_len, s_len, a_len)
 
     print(sum)
     return 0
