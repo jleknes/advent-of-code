@@ -73,5 +73,26 @@ def part_one(workflows, parts):
     print(sum)
 
 
+def part_two(workflows):
+    # en variant er å bygge opp en graf av alle workflows
+    # hvert innslag har en condition og neste workflow
+    # Må skaffe en oversikt over hvilke workflows som slår ut på ulike verdier
+    # Hvis vi klarer å generere en liste med:
+    # x: [min, max], m: [min, max], s: [min, max], a: [min, max]: A eller R
+    # så kan vi sjekke hvor mange som vil få utslag
+    # kan vi basere oss på å sjekke alle mulige intervaller?
+    # 1: segmenter opp alle mulige intervaller for x, n, s, og a.
+    # 2: send produktet av alle intervaller og sjekk om de blir R eller A
+    # 3: Hvis det blir A: legg til produktet av lengden på intervallene.
+    # Altså, hvis vi har 100<x<250, 50<m<100, 50<s<100, 50<a<100, så blir det 150*50*50*50 = 18750000
+    num_rules = 0
+    for workflow in workflows.values():
+        num_rules += workflow.count("<") + workflow.count(">")
+    print(num_rules)
+    return 0
+
+
 workflows, parts = read_input()
 part_one(workflows, parts)
+
+part_two(workflows)
