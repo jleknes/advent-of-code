@@ -1,4 +1,4 @@
-import re
+import re, time
 
 
 def read_input():
@@ -24,18 +24,18 @@ def read_input():
 def process(workflow, part):
     # pattern = r"[xmsa][<>]"
     # num_rules = workflow.count("<") + workflow.count(">")
-    print("part", part)
-    print("rules:", workflow.split(","))
+    # print("part", part)
+    # print("rules:", workflow.split(","))
 
     for rule in workflow.split(","):
-        print("rule:", rule)
+        # print("rule:", rule)
         if rule.find(":") > 0:
             part_id = rule[0]
             test = rule[1]
             num = int(rule[2 : rule.index(":")])
             next_rule = rule.split(":")[1]
-            print(part_id, test, num)
-            print("part[part_id]:", part[part_id])
+            # print(part_id, test, num)
+            # print("part[part_id]:", part[part_id])
             if test == "<":
                 if part[part_id] < num:
                     return next_rule
@@ -86,9 +86,62 @@ def part_two(workflows):
     # 3: Hvis det blir A: legg til produktet av lengden på intervallene.
     # Altså, hvis vi har 100<x<250, 50<m<100, 50<s<100, 50<a<100, så blir det 150*50*50*50 = 18750000
     num_rules = 0
+    segments = {
+        "x": [0, 4000, 4001],
+        "m": [0, 4000, 4001],
+        "s": [0, 4000, 4001],
+        "a": [0, 4000, 4001],
+    }
     for workflow in workflows.values():
+        for rule in workflow.split(","):
+            if rule.find("<") > 0 or rule.find(">") > 0:
+                part_id = rule[0]
+                test = rule[1]
+                num = int(rule[2 : rule.index(":")])
+                segments[part_id].append(num)
         num_rules += workflow.count("<") + workflow.count(">")
+    for part_id, values in segments.items():
+        segments[part_id] = sorted(values)
+    print(segments)
     print(num_rules)
+    part_ids = ["x", "m", "s", "a"]
+    # for part_id in part_ids:
+    sum = 0
+    print(
+        len(segments["x"])
+        * len(segments["m"])
+        * len(segments["s"])
+        * len(segments["a"])
+    )
+
+    operations = 0
+    start_time = time.time()
+    for x in range(len(segments["x"]) - 1):
+        for m in range(len(segments["x"]) - 1):
+            # print(operations)
+            # print(f"--- {(time.time() - start_time)} seconds ---")
+            m_len = segments["m"][m + 1] - segments["m"][m]
+            for s in range(len(segments["x"]) - 1):
+                s_len = segments["s"][s + 1] - segments["s"][s]
+                for a in range(len(segments["x"]) - 1):
+                    operations += 1
+                    a_len = segments["a"][a + 1] - segments["a"][a]
+                    part = {
+                        "x": round((segments["x"][x + 1] + segments["x"][x]) / 2),
+                        "m": round((segments["m"][x + 1] + segments["m"][x]) / 2),
+                        "s": round((segments["s"][x + 1] + segments["s"][x]) / 2),
+                        "a": round((segments["a"][x + 1] + segments["a"][x]) / 2),
+                    }
+                    # print(part)
+                    current_workflow = "in"
+                    while current_workflow != "A" and current_workflow != "R":
+                        workflow_definition = workflows[current_workflow]
+                        current_workflow = process(workflow_definition, part)
+                    if current_workflow == "A":
+                        print(part, x_len, m_len, s_len, a_len)
+                        sum += x_len * m_len * s_len * a_len
+
+    print(sum)
     return 0
 
 
