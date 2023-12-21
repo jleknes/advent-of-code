@@ -27,6 +27,12 @@ def move(x, y, direction):
     return (x + dx, y + dy, direction)
 
 
+# Ny teori:
+# i stedet for å lagre consecutive moves og retning, lagre begrensning.
+# bruk dijkstra i stedet for bfs.
+# initialiser alle distanser til 9*manhattan distanse
+
+
 def part_one(grid):
     x, y = 0, 0
     heat = grid[y][x]
@@ -40,19 +46,22 @@ def part_one(grid):
     visited = {}
     min_heat_loss = (len(grid) + len(grid[0])) * 9
     found_count = 0
+    aborted = 0
     while queue:
         if len(queue) % 1000 == 0:
             print("kølengde:", len(queue))
             print("størrelse på visited:", len(visited))
             print("min_heat_loss:", min_heat_loss)
             print("found count:", found_count)
+            print("aborted:", aborted)
         x, y, current_direction, conscutive_moves, total_heat, path = queue.pop(0)
 
         if x < 0 or y < 0 or x >= len(grid[0]) or y >= len(grid):
             continue
         total_heat += grid[y][x]
         # early stopping
-        if total_heat > min_heat_loss:
+        if total_heat > min_heat_loss or total_heat > (x + y) * 9:
+            aborted += 1
             continue
         if (x, y, current_direction, conscutive_moves) in visited:
             if total_heat < visited[x, y, current_direction, conscutive_moves]:
