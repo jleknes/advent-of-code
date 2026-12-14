@@ -1,1 +1,3 @@
-*.test.in
+# Puzzle inputs and examples must not be committed: https://adventofcode.com/about#faq_copying
+*.in
+*.in[0-9]
